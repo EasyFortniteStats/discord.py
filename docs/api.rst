@@ -3994,11 +3994,11 @@ of :class:`enum.Enum`.
 
     .. attribute:: ending
 
-        The subscription is active but will not renew.
+        The subscription is active but will not renew. Its API value is ``2``.
 
     .. attribute:: inactive
 
-        The subscription is inactive and not being charged.
+        The subscription is inactive and is no longer charged. Its API value is ``1``.
 
 
 .. class:: MessageReferenceType

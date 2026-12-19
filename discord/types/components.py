@@ -30,8 +30,9 @@ from typing_extensions import NotRequired
 from .emoji import PartialEmoji
 from .channel import ChannelType
 
-ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23]
+ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28]
 ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
+MenuActionItemStyle = Literal[1, 2, 3]
 TextStyle = Literal[1, 2]
 DefaultValueType = Literal['user', 'role', 'channel']
 SeparatorSpacing = Literal[1, 2]
@@ -157,6 +158,7 @@ class ThumbnailComponent(ComponentBase):
     media: UnfurledMediaItem
     description: NotRequired[Optional[str]]
     spoiler: NotRequired[bool]
+    size: NotRequired[int]
 
 
 class MediaGalleryItem(TypedDict):
@@ -201,6 +203,7 @@ class LabelComponent(ComponentBase):
 class FileUploadComponent(ComponentBase):
     type: Literal[19]
     custom_id: str
+    file_types: NotRequired[List[str]]
     max_values: NotRequired[int]
     min_values: NotRequired[int]
     required: NotRequired[bool]
@@ -234,7 +237,55 @@ class CheckboxComponent(ComponentBase):
     default: NotRequired[bool]
 
 
-ActionRowChildComponent = Union[ButtonComponent, SelectMenu, TextInput]
+class CollapsibleItem(TypedDict):
+    label: str
+    description: NotRequired[str]
+    expanded: NotRequired[bool]
+    components: List[CollapsibleItemChildComponent]
+
+
+class CollapsibleComponent(ComponentBase):
+    type: Literal[24]
+    items: List[CollapsibleItem]
+
+
+class MenuActionItem(ComponentBase):
+    type: Literal[26]
+    label: str
+    style: NotRequired[MenuActionItemStyle]
+    custom_id: NotRequired[str]
+    description: NotRequired[str]
+    url: NotRequired[str]
+    emoji: NotRequired[PartialEmoji]
+    disabled: NotRequired[bool]
+
+
+class OverflowMenuGroup(TypedDict):
+    label: NotRequired[str]
+    components: List[MenuActionItem]
+
+
+class OverflowMenuComponent(ComponentBase):
+    type: Literal[25]
+    groups: List[OverflowMenuGroup]
+
+
+class ColourPickerComponent(ComponentBase):
+    type: Literal[28]
+    custom_id: str
+    required: NotRequired[bool]
+    default: NotRequired[int]
+
+
+ActionRowChildComponent = Union[ButtonComponent, SelectMenu, TextInput, OverflowMenuComponent]
+CollapsibleItemChildComponent = Union[
+    ActionRow,
+    SectionComponent,
+    TextComponent,
+    MediaGalleryComponent,
+    FileComponent,
+    SeparatorComponent,
+]
 ContainerChildComponent = Union[
     ActionRow,
     TextComponent,
@@ -244,6 +295,7 @@ ContainerChildComponent = Union[
     SectionComponent,
     SeparatorComponent,
     ThumbnailComponent,
+    CollapsibleComponent,
 ]
 LabelChildComponent = Union[
     TextInput,
@@ -252,6 +304,7 @@ LabelChildComponent = Union[
     RadioGroupComponent,
     CheckboxGroupComponent,
     CheckboxComponent,
+    ColourPickerComponent,
 ]
 Component = Union[
     ActionRowChildComponent,
@@ -259,4 +312,5 @@ Component = Union[
     LabelChildComponent,
     ContainerChildComponent,
     ContainerComponent,
+    MenuActionItem,
 ]

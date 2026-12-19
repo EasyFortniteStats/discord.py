@@ -129,6 +129,7 @@ class Label(Item[V]):
             text=component.label,
             component=MISSING,
             description=component.description,
+            id=component.id,
         )
         self.component = _component_to_item(component.component, self)
         return self

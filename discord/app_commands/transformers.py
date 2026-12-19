@@ -88,6 +88,7 @@ class CommandParameter:
     choices: List[Choice[Union[str, int, float]]] = MISSING
     type: AppCommandOptionType = MISSING
     channel_types: List[ChannelType] = MISSING
+    file_types: List[str] = MISSING
     min_value: Optional[Union[int, float]] = None
     max_value: Optional[Union[int, float]] = None
     autocomplete: Optional[Callable[..., Coroutine[Any, Any, Any]]] = None
@@ -141,6 +142,8 @@ class CommandParameter:
             base['choices'] = [choice.to_dict() for choice in self.choices]
         if self.channel_types:
             base['channel_types'] = [t.value for t in self.channel_types]
+        if self.file_types is not MISSING:
+            base['file_types'] = self.file_types
         if self.autocomplete:
             base['autocomplete'] = True
 

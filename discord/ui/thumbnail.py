@@ -27,7 +27,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Dict, Literal, Optional, TypeVar, Union
 
 from .item import Item
-from ..enums import ComponentType
+from ..enums import ComponentType, ThumbnailSize
 from ..components import UnfurledMediaItem
 from ..file import File
 from ..utils import MISSING
@@ -58,6 +58,10 @@ class Thumbnail(Item[V]):
         The description of this thumbnail. Up to 256 characters. Defaults to ``None``.
     spoiler: :class:`bool`
         Whether to flag this thumbnail as a spoiler. Defaults to ``False``.
+    size: :class:`discord.ThumbnailSize`
+        The display size of the thumbnail. Defaults to :attr:`.ThumbnailSize.large_responsive`.
+
+        .. versionadded:: 2.8
     id: Optional[:class:`int`]
         The ID of this component. This must be unique across the view.
     """
@@ -66,11 +70,13 @@ class Thumbnail(Item[V]):
         '_media',
         'description',
         'spoiler',
+        'size',
     )
     __item_repr_attributes__ = (
         'media',
         'description',
         'spoiler',
+        'size',
         'row',
         'id',
     )
@@ -81,6 +87,7 @@ class Thumbnail(Item[V]):
         *,
         description: Optional[str] = MISSING,
         spoiler: bool = MISSING,
+        size: ThumbnailSize = ThumbnailSize.large_responsive,
         id: Optional[int] = None,
     ) -> None:
         super().__init__()
@@ -93,6 +100,7 @@ class Thumbnail(Item[V]):
         self._media: UnfurledMediaItem = UnfurledMediaItem(media) if isinstance(media, str) else media
         self.description: Optional[str] = None if description is MISSING else description
         self.spoiler: bool = bool(spoiler)
+        self.size: ThumbnailSize = size
 
         self.id = id
 
@@ -127,6 +135,7 @@ class Thumbnail(Item[V]):
         base = {
             'type': self.type.value,
             'spoiler': self.spoiler,
+            'size': self.size.value,
             'media': self.media.to_dict(),
             'description': self.description,
         }
@@ -140,5 +149,6 @@ class Thumbnail(Item[V]):
             media=component.media.url,
             description=component.description,
             spoiler=component.spoiler,
+            size=component.size,
             id=component.id,
         )

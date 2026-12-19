@@ -11,6 +11,23 @@ Changelog
 This page keeps a detailed human friendly rendering of what's new and changed
 in specific versions.
 
+.. _vp2p8p0:
+
+v2.8.0
+-------
+
+New Features
+~~~~~~~~~~~~~
+
+- Add :class:`ui.OverflowMenu` for grouped message actions and :class:`ui.Collapsible` for expandable message content.
+- Add :class:`ui.ColourPicker` for modal colour input and :class:`ThumbnailSize` for message thumbnails.
+- Add file type filters to :class:`ui.FileUpload` and slash command attachment options via :func:`app_commands.file_types`.
+
+Bug Fixes
+~~~~~~~~~~
+
+- Correct :class:`SubscriptionStatus` so ``1`` is inactive and ``2`` is ending.
+
 .. _vp2p7p1:
 
 v2.7.1

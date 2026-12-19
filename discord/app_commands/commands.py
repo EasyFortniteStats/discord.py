@@ -97,6 +97,7 @@ __all__ = (
     'check',
     'rename',
     'choices',
+    'file_types',
     'autocomplete',
     'guilds',
     'guild_only',
@@ -349,6 +350,18 @@ def _populate_choices(params: Dict[str, CommandParameter], all_choices: Dict[str
         raise TypeError(f'unknown parameter given: {first}')
 
 
+def _populate_file_types(params: Dict[str, CommandParameter], file_types: Dict[str, List[str]]) -> None:
+    for name, types in file_types.items():
+        param = params.get(name)
+        if param is None:
+            raise TypeError(f'unknown parameter given: {name}')
+        if param.type is not AppCommandOptionType.attachment:
+            raise TypeError('file types are only supported for attachment options')
+        if not isinstance(types, list) or not all(isinstance(value, str) for value in types):
+            raise TypeError('file types must be a list of strings')
+        param.file_types = types.copy()
+
+
 def _populate_autocomplete(params: Dict[str, CommandParameter], autocomplete: Dict[str, Any]) -> None:
     for name, param in params.items():
         callback = autocomplete.pop(name, MISSING)
@@ -420,6 +433,13 @@ def _extract_parameters_from_callback(func: Callable[..., Any], globalns: Dict[s
         pass
     else:
         _populate_choices(result, choices.copy())
+
+    try:
+        file_types = func.__discord_app_commands_param_file_types__
+    except AttributeError:
+        pass
+    else:
+        _populate_file_types(result, file_types.copy())
 
     try:
         autocomplete = func.__discord_app_commands_param_autocomplete__
@@ -558,6 +578,15 @@ class Parameter:
         if choices is MISSING:
             return []
         return choices.copy()
+
+    @property
+    def file_types(self) -> List[str]:
+        """List[:class:`str`]: Allowed file groups and extensions.
+
+        .. versionadded:: 2.8
+        """
+        file_types = self.__parent.file_types
+        return [] if file_types is MISSING else file_types.copy()
 
     @property
     def channel_types(self) -> List[ChannelType]:
@@ -2312,6 +2341,39 @@ def choices(**parameters: List[Choice[ChoiceT]]) -> Callable[[T], T]:
             except AttributeError:
                 inner.__discord_app_commands_param_choices__ = parameters  # type: ignore # Runtime attribute assignment
 
+        return inner
+
+    return decorator
+
+
+def file_types(**parameters: List[str]) -> Callable[[T], T]:
+    """Restricts attachment parameters to file groups or dot-prefixed extensions.
+
+    Pass up to 10 values per parameter. The supported groups are ``image``,
+    ``video``, and ``audio``. Filtering matches the filename extension.
+
+    .. versionadded:: 2.8
+
+    Example
+    --------
+
+    .. code-block:: python3
+
+        @app_commands.command()
+        @app_commands.file_types(document=['image', '.pdf'])
+        async def submit(interaction: discord.Interaction, document: discord.Attachment):
+            await interaction.response.send_message(document.filename)
+    """
+
+    def decorator(inner: T) -> T:
+        unwrapped = getattr(inner, '__discord_app_commands_unwrap__', inner) or inner
+        if isinstance(unwrapped, Command):
+            _populate_file_types(unwrapped._params, parameters)
+        else:
+            try:
+                inner.__discord_app_commands_param_file_types__.update(parameters)  # type: ignore
+            except AttributeError:
+                inner.__discord_app_commands_param_file_types__ = parameters  # type: ignore
         return inner
 
     return decorator

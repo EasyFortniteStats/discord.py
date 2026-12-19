@@ -69,6 +69,8 @@ class FileUpload(Item[V]):
     min_values: Optional[:class:`int`]
         The minimum number of files that must be uploaded in this component.
         Must be between 0 and 10. Defaults to 0.
+    file_types: Optional[List[:class:`str`]]
+        Up to 10 file groups or dot-prefixed extensions. Filtering uses the filename extension.
     required: :class:`bool`
         Whether this component is required to be filled before submitting the modal.
         Defaults to ``True``.
@@ -90,6 +92,7 @@ class FileUpload(Item[V]):
         min_values: Optional[int] = None,
         max_values: Optional[int] = None,
         id: Optional[int] = None,
+        file_types: Optional[List[str]] = None,
     ) -> None:
         super().__init__()
         self._provided_custom_id = custom_id is not MISSING
@@ -103,6 +106,7 @@ class FileUpload(Item[V]):
             max_values=max_values,
             min_values=min_values,
             required=required,
+            file_types=file_types,
         )
         self.id = id
         self._values: List[Attachment] = []
@@ -166,6 +170,15 @@ class FileUpload(Item[V]):
         self._underlying.required = bool(value)
 
     @property
+    def file_types(self) -> Optional[List[str]]:
+        """Optional[List[:class:`str`]]: File groups or extensions accepted by Discord."""
+        return self._underlying.file_types
+
+    @file_types.setter
+    def file_types(self, value: Optional[List[str]]) -> None:
+        self._underlying.file_types = value
+
+    @property
     def width(self) -> int:
         return 5
 
@@ -188,6 +201,7 @@ class FileUpload(Item[V]):
             max_values=component.max_values,
             min_values=component.min_values,
             required=component.required,
+            file_types=component.file_types,
         )
         return self
 

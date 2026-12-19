@@ -61,7 +61,7 @@ class Container(Item[V]):
 
     This is a top-level layout component that can only be used on :class:`LayoutView`
     and can contain :class:`ActionRow`\s, :class:`TextDisplay`\s, :class:`Section`\s,
-    :class:`MediaGallery`\s, :class:`File`\s, and :class:`Separator`\s in it.
+    :class:`MediaGallery`\s, :class:`File`\s, :class:`Separator`\s, and :class:`Collapsible`\s in it.
 
     This can be inherited.
 
@@ -185,8 +185,7 @@ class Container(Item[V]):
     def copy(self) -> Container[V]:
         new = copy.deepcopy(self)
         for child in new._children:
-            newch = child.copy()
-            newch._parent = new
+            child._parent = new
         new._parent = self._parent
         new._update_view(self.view)
         return new

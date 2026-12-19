@@ -207,7 +207,16 @@ class SelectMessageComponentInteractionData(_BaseMessageComponentInteractionData
     resolved: NotRequired[ResolvedData]
 
 
-MessageComponentInteractionData = Union[ButtonMessageComponentInteractionData, SelectMessageComponentInteractionData]
+class MenuActionItemInteractionData(_BaseMessageComponentInteractionData):
+    component_type: Literal[26]
+    id: int
+
+
+MessageComponentInteractionData = Union[
+    ButtonMessageComponentInteractionData,
+    SelectMessageComponentInteractionData,
+    MenuActionItemInteractionData,
+]
 
 
 class ModalSubmitTextInputInteractionData(ComponentBase):
@@ -249,6 +258,13 @@ class ModalSubmitCheckboxInteractionData(ComponentBase):
     value: bool
 
 
+class ModalSubmitColourPickerInteractionData(ComponentBase):
+    type: Literal[28]
+    custom_id: str
+    id: int
+    value: Optional[int]
+
+
 ModalSubmitLabelComponentItemInteractionData = Union[
     ModalSubmitSelectInteractionData,
     ModalSubmitTextInputInteractionData,
@@ -256,6 +272,7 @@ ModalSubmitLabelComponentItemInteractionData = Union[
     ModalSubmitRadioGroupInteractionData,
     ModalSubmitCheckboxGroupInteractionData,
     ModalSubmitCheckboxInteractionData,
+    ModalSubmitColourPickerInteractionData,
 ]
 
 

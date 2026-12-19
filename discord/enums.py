@@ -53,6 +53,7 @@ __all__ = (
     'VideoQualityMode',
     'ComponentType',
     'ButtonStyle',
+    'MenuActionItemStyle',
     'TextStyle',
     'PrivacyLevel',
     'InteractionType',
@@ -84,6 +85,7 @@ __all__ = (
     'OnboardingPromptType',
     'OnboardingMode',
     'SeparatorSpacing',
+    'ThumbnailSize',
     'MediaItemLoadingState',
     'CollectibleType',
     'NameplatePalette',
@@ -698,9 +700,22 @@ class ComponentType(Enum):
     radio_group = 21
     checkbox_group = 22
     checkbox = 23
+    collapsible = 24
+    overflow_menu = 25
+    menu_action_item = 26
+    colour_picker = 28
+    color_picker = 28
 
     def __int__(self) -> int:
         return self.value
+
+
+class ThumbnailSize(Enum):
+    large_responsive = 0
+    large = 1
+    medium_responsive = 2
+    medium = 3
+    small = 4
 
 
 class ButtonStyle(Enum):
@@ -718,6 +733,15 @@ class ButtonStyle(Enum):
     green = 3
     red = 4
     url = 5
+
+    def __int__(self) -> int:
+        return self.value
+
+
+class MenuActionItemStyle(Enum):
+    default = 1
+    danger = 2
+    link = 3
 
     def __int__(self) -> int:
         return self.value
@@ -956,8 +980,8 @@ class VoiceChannelEffectAnimationType(Enum):
 
 class SubscriptionStatus(Enum):
     active = 0
-    ending = 1
-    inactive = 2
+    inactive = 1
+    ending = 2
 
 
 class StatusDisplayType(Enum):

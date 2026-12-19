@@ -95,7 +95,12 @@ class _ChannelApplicationCommandOptionChoice(_BaseApplicationCommandOption):
 
 
 class _NonChannelSnowflakeApplicationCommandOptionChoice(_BaseValueApplicationCommandOption):
-    type: Literal[6, 8, 9, 11]
+    type: Literal[6, 8, 9]
+
+
+class _AttachmentApplicationCommandOption(_BaseApplicationCommandOption):
+    type: Literal[11]
+    file_types: NotRequired[List[str]]
 
 
 _SnowflakeApplicationCommandOptionChoice = Union[
@@ -123,6 +128,7 @@ _ValueApplicationCommandOption = Union[
     _IntegerApplicationCommandOption,
     _BooleanApplicationCommandOption,
     _SnowflakeApplicationCommandOptionChoice,
+    _AttachmentApplicationCommandOption,
     _NumberApplicationCommandOption,
 ]
 

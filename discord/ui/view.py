@@ -66,6 +66,10 @@ from ..components import (
     ThumbnailComponent,
     Container as ContainerComponent,
     LabelComponent,
+    CollapsibleComponent,
+    ColourPickerComponent,
+    MenuActionItem as MenuActionItemComponent,
+    OverflowMenuComponent,
 )
 from ..utils import get as _utils_get, find as _utils_find
 
@@ -98,15 +102,19 @@ if TYPE_CHECKING:
 _log = logging.getLogger(__name__)
 
 
-def _walk_all_components(components: List[Component]) -> Iterator[Component]:
+def _walk_all_components(components: Sequence[Component]) -> Iterator[Component]:
     for item in components:
-        if isinstance(item, ActionRowComponent):
-            yield from item.children
-        elif isinstance(item, ContainerComponent):
+        if isinstance(item, (ActionRowComponent, ContainerComponent)):
             yield from _walk_all_components(item.children)
         elif isinstance(item, SectionComponent):
             yield from item.children
-            yield item.accessory
+            yield from _walk_all_components([item.accessory])
+        elif isinstance(item, CollapsibleComponent):
+            for entry in item.items:
+                yield from _walk_all_components(entry.children)
+        elif isinstance(item, OverflowMenuComponent):
+            for group in item.groups:
+                yield from group.children
         else:
             yield item
 
@@ -156,6 +164,22 @@ def _component_to_item(component: Component, parent: Optional[Item] = None) -> I
         from .label import Label
 
         item = Label.from_component(component)
+    elif isinstance(component, CollapsibleComponent):
+        from .collapsible import Collapsible
+
+        item = Collapsible.from_component(component)
+    elif isinstance(component, ColourPickerComponent):
+        from .colour_picker import ColourPicker
+
+        item = ColourPicker.from_component(component)
+    elif isinstance(component, MenuActionItemComponent):
+        from .overflow_menu import MenuActionItem
+
+        item = MenuActionItem.from_component(component)
+    elif isinstance(component, OverflowMenuComponent):
+        from .overflow_menu import OverflowMenu
+
+        item = OverflowMenu.from_component(component)
     else:
         item = Item.from_component(component)
 
@@ -681,7 +705,7 @@ class BaseView:
         A persistent view has all their components with a set ``custom_id`` and
         a :attr:`timeout` set to ``None``.
         """
-        return self.timeout is None and all(item.is_persistent() for item in self._children)
+        return self.timeout is None and all(item.is_persistent() for item in self.walk_children())
 
     async def wait(self) -> bool:
         """|coro|

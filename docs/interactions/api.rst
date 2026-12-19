@@ -211,6 +211,27 @@ RadioGroupComponent
     :members:
     :inherited-members:
 
+CollapsibleComponent
+~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: CollapsibleComponent()
+    :members:
+
+.. autoclass:: CollapsibleItem()
+    :members:
+
+OverflowMenuComponent
+~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: OverflowMenuComponent()
+    :members:
+
+.. autoclass:: OverflowMenuGroup()
+    :members:
+
+.. autoclass:: MenuActionItem()
+    :members:
+
 CheckboxComponent
 ~~~~~~~~~~~~~~~~~
 
@@ -555,6 +576,30 @@ Enumerations
 
         .. versionadded:: 2.7
 
+    .. attribute:: collapsible
+
+        Represents a collapsible component.
+
+        .. versionadded:: 2.8
+
+    .. attribute:: overflow_menu
+
+        Represents an overflow menu component.
+
+        .. versionadded:: 2.8
+
+    .. attribute:: menu_action_item
+
+        Represents an action in an overflow menu.
+
+        .. versionadded:: 2.8
+
+    .. attribute:: colour_picker
+
+        Represents a colour picker component. This is aliased to ``color_picker``.
+
+        .. versionadded:: 2.8
+
 .. class:: ButtonStyle
 
     Represents the style of the button component.
@@ -689,6 +734,24 @@ Enumerations
 
         The permission is for a user.
 
+.. class:: MenuActionItemStyle
+
+    The style of an action in an overflow menu.
+
+    .. versionadded:: 2.8
+
+    .. attribute:: default
+
+        A standard action.
+
+    .. attribute:: danger
+
+        An action with irreversible consequences.
+
+    .. attribute:: link
+
+        An action that opens a URL.
+
 .. class:: SeparatorSpacing
 
     The separator's size type.
@@ -701,6 +764,32 @@ Enumerations
     .. attribute:: large
 
         A large separator.
+
+.. class:: ThumbnailSize
+
+    The display size of a thumbnail.
+
+    .. versionadded:: 2.8
+
+    .. attribute:: large_responsive
+
+        A large thumbnail that shrinks when there is less room. This is the default.
+
+    .. attribute:: large
+
+        A large thumbnail.
+
+    .. attribute:: medium_responsive
+
+        A medium thumbnail that shrinks when there is less room.
+
+    .. attribute:: medium
+
+        A medium thumbnail.
+
+    .. attribute:: small
+
+        A small thumbnail.
 
 .. _discord_ui_kit:
 
@@ -964,6 +1053,27 @@ Checkbox
     :exclude-members: callback, interaction_check
 
 
+Collapsible
+~~~~~~~~~~~
+
+.. autoclass:: discord.ui.Collapsible
+    :members:
+
+.. autoclass:: discord.ui.CollapsibleItem
+    :members:
+
+OverflowMenu
+~~~~~~~~~~~~
+
+.. autoclass:: discord.ui.OverflowMenu
+    :members:
+
+.. autoclass:: discord.ui.OverflowMenuGroup
+    :members:
+
+.. autoclass:: discord.ui.MenuActionItem
+    :members:
+
 CheckboxGroup
 ~~~~~~~~~~~~~~
 
@@ -974,6 +1084,17 @@ CheckboxGroup
     :inherited-members:
     :exclude-members: callback, interaction_check
 
+ColourPicker
+~~~~~~~~~~~~
+
+.. attributetable:: discord.ui.ColourPicker
+
+.. autoclass:: discord.ui.ColourPicker
+    :members:
+    :inherited-members:
+    :exclude-members: callback, interaction_check
+
+``discord.ui.ColorPicker`` is an alias.
 
 .. _discord_app_commands:
 
@@ -1067,6 +1188,8 @@ Decorators
 
 .. autofunction:: discord.app_commands.rename
     :decorator:
+
+.. autofunction:: discord.app_commands.file_types
 
 .. autofunction:: discord.app_commands.choices
     :decorator:

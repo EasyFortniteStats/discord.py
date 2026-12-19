@@ -1008,6 +1008,10 @@ class Argument:
         The parent application command that has this argument.
     channel_types: List[:class:`~discord.ChannelType`]
         The channel types that are allowed for this parameter.
+    file_types: List[:class:`str`]
+        The file groups and extensions allowed for an attachment parameter.
+
+        .. versionadded:: 2.8
     min_value: Optional[Union[:class:`int`, :class:`float`]]
         The minimum supported value for this parameter.
     max_value: Optional[Union[:class:`int`, :class:`float`]]
@@ -1029,6 +1033,7 @@ class Argument:
         'required',
         'choices',
         'channel_types',
+        'file_types',
         'min_value',
         'max_value',
         'min_length',
@@ -1059,12 +1064,13 @@ class Argument:
         self.max_length: Optional[int] = data.get('max_length')
         self.autocomplete: bool = data.get('autocomplete', False)
         self.channel_types: List[ChannelType] = [try_enum(ChannelType, d) for d in data.get('channel_types', [])]
+        self.file_types: List[str] = data.get('file_types', []).copy() if data['type'] == 11 else []
         self.choices: List[Choice[Union[int, float, str]]] = [Choice.from_dict(d) for d in data.get('choices', [])]
         self.name_localizations: Dict[Locale, str] = _to_locale_dict(data.get('name_localizations') or {})
         self.description_localizations: Dict[Locale, str] = _to_locale_dict(data.get('description_localizations') or {})
 
     def to_dict(self) -> ApplicationCommandOption:
-        return {
+        payload: ApplicationCommandOption = {
             'name': self.name,
             'type': self.type.value,
             'description': self.description,
@@ -1080,6 +1086,9 @@ class Argument:
             'name_localizations': {str(k): v for k, v in self.name_localizations.items()},
             'description_localizations': {str(k): v for k, v in self.description_localizations.items()},
         }  # type: ignore # Type checker does not understand this literal.
+        if payload['type'] == 11 and self.file_types:
+            payload['file_types'] = self.file_types.copy()
+        return payload
 
 
 class AppCommandGroup:

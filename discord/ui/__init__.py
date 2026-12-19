@@ -28,3 +28,7 @@ from .label import *
 from .file_upload import *
 from .radio import *
 from .checkbox import *
+from .collapsible import *
+from .overflow_menu import *
+
+from .colour_picker import *
