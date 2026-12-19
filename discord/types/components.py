@@ -24,11 +24,14 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import List, Literal, Optional, TypedDict, Union
+from typing import TYPE_CHECKING, List, Literal, Optional, TypedDict, Union
 from typing_extensions import NotRequired
 
 from .emoji import PartialEmoji
 from .channel import ChannelType
+
+if TYPE_CHECKING:
+    from ..components import FileTypeGroup
 
 ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28]
 ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
@@ -203,7 +206,7 @@ class LabelComponent(ComponentBase):
 class FileUploadComponent(ComponentBase):
     type: Literal[19]
     custom_id: str
-    file_types: NotRequired[List[str]]
+    file_types: NotRequired[List[FileTypeGroup]]
     max_values: NotRequired[int]
     min_values: NotRequired[int]
     required: NotRequired[bool]

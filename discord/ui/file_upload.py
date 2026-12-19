@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any, List, Literal, Optional, Tuple, TypeVar, 
 import os
 
 from ..utils import MISSING
-from ..components import FileUploadComponent
+from ..components import FileUploadComponent, _validate_file_type_groups
 from ..enums import ComponentType
 from .item import Item
 
@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from ..message import Attachment
     from ..interactions import Interaction
     from ..types.interactions import ModalSubmitTextInputInteractionData as ModalSubmitFileUploadInteractionDataPayload
+    from ..components import FileTypeGroup
     from ..types.components import FileUploadComponent as FileUploadComponentPayload
     from .view import BaseView
     from ..app_commands.namespace import ResolveKey
@@ -70,7 +71,8 @@ class FileUpload(Item[V]):
         The minimum number of files that must be uploaded in this component.
         Must be between 0 and 10. Defaults to 0.
     file_types: Optional[List[:class:`str`]]
-        Up to 10 file groups or dot-prefixed extensions. Filtering uses the filename extension.
+        The preset file groups to accept. Supported groups are ``image``, ``video``,
+        and ``audio``. Defaults to ``None`` to allow any file type.
     required: :class:`bool`
         Whether this component is required to be filled before submitting the modal.
         Defaults to ``True``.
@@ -92,7 +94,7 @@ class FileUpload(Item[V]):
         min_values: Optional[int] = None,
         max_values: Optional[int] = None,
         id: Optional[int] = None,
-        file_types: Optional[List[str]] = None,
+        file_types: Optional[List[FileTypeGroup]] = None,
     ) -> None:
         super().__init__()
         self._provided_custom_id = custom_id is not MISSING
@@ -106,8 +108,8 @@ class FileUpload(Item[V]):
             max_values=max_values,
             min_values=min_values,
             required=required,
-            file_types=file_types,
         )
+        self.file_types = file_types
         self.id = id
         self._values: List[Attachment] = []
 
@@ -170,13 +172,14 @@ class FileUpload(Item[V]):
         self._underlying.required = bool(value)
 
     @property
-    def file_types(self) -> Optional[List[str]]:
-        """Optional[List[:class:`str`]]: File groups or extensions accepted by Discord."""
-        return self._underlying.file_types
+    def file_types(self) -> Optional[List[FileTypeGroup]]:
+        """Optional[List[:class:`str`]]: The preset file groups accepted by Discord."""
+        file_types = self._underlying.file_types
+        return None if file_types is None else file_types.copy()
 
     @file_types.setter
-    def file_types(self, value: Optional[List[str]]) -> None:
-        self._underlying.file_types = value
+    def file_types(self, value: Optional[List[FileTypeGroup]]) -> None:
+        self._underlying.file_types = None if value is None else _validate_file_type_groups(value)
 
     @property
     def width(self) -> int:

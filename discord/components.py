@@ -33,6 +33,7 @@ from typing import (
     Tuple,
     Union,
     cast,
+    get_args,
 )
 
 from .asset import AssetMixin
@@ -53,6 +54,8 @@ from .colour import Colour
 from .file import File
 from .utils import get_slots, MISSING, _get_as_snowflake
 from .partial_emoji import PartialEmoji, _EmojiTag
+
+FileTypeGroup = Literal['image', 'video', 'audio']
 
 if TYPE_CHECKING:
     from typing_extensions import Self
@@ -1467,6 +1470,15 @@ class LabelComponent(Component):
         return payload
 
 
+def _validate_file_type_groups(file_types: List[FileTypeGroup]) -> List[FileTypeGroup]:
+    if not isinstance(file_types, list) or not all(isinstance(group, str) for group in file_types):
+        raise TypeError('file types must be a list of strings')
+    allowed = get_args(FileTypeGroup)
+    if any(group not in allowed for group in file_types):
+        raise ValueError('file types must be preset groups: image, video, or audio')
+    return file_types.copy()
+
+
 class FileUploadComponent(Component):
     """Represents a file upload component from the Discord Bot UI Kit.
 
@@ -1489,6 +1501,10 @@ class FileUploadComponent(Component):
     max_values: :class:`int`
         The maximum number of files that must be uploaded for this component.
         Defaults to 1 and must be between 1 and 10.
+    file_types: Optional[List[:class:`str`]]
+        The preset file groups allowed for this component.
+
+        .. versionadded:: 2.8
     id: Optional[:class:`int`]
         The ID of this component.
     required: :class:`bool`
@@ -1508,7 +1524,7 @@ class FileUploadComponent(Component):
     __repr_info__: ClassVar[Tuple[str, ...]] = __slots__
 
     def __init__(self, data: FileUploadComponentPayload, /) -> None:
-        self.file_types: Optional[List[str]] = data.get('file_types')
+        self.file_types: Optional[List[FileTypeGroup]] = data.get('file_types')
         self.custom_id: str = data['custom_id']
         self.min_values: int = data.get('min_values', 1)
         self.max_values: int = data.get('max_values', 1)
@@ -1529,7 +1545,7 @@ class FileUploadComponent(Component):
             'required': self.required,
         }
         if self.file_types is not None:
-            payload['file_types'] = self.file_types
+            payload['file_types'] = _validate_file_type_groups(self.file_types)
         if self.id is not None:
             payload['id'] = self.id
 

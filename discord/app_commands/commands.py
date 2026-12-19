@@ -49,6 +49,7 @@ import re
 from copy import copy as shallow_copy
 
 from ..enums import AppCommandOptionType, AppCommandType, ChannelType, Locale
+from ..components import _validate_file_type_groups
 from .installs import AppCommandContext, AppInstallationType
 from .models import Choice
 from .transformers import annotation_to_parameter, CommandParameter, NoneType
@@ -72,6 +73,7 @@ from ..utils import (
 if TYPE_CHECKING:
     from typing_extensions import ParamSpec, Concatenate, Unpack
     from ..interactions import Interaction
+    from ..components import FileTypeGroup
     from ..abc import Snowflake
     from .namespace import Namespace
     from .models import ChoiceT
@@ -350,16 +352,14 @@ def _populate_choices(params: Dict[str, CommandParameter], all_choices: Dict[str
         raise TypeError(f'unknown parameter given: {first}')
 
 
-def _populate_file_types(params: Dict[str, CommandParameter], file_types: Dict[str, List[str]]) -> None:
+def _populate_file_types(params: Dict[str, CommandParameter], file_types: Dict[str, List[FileTypeGroup]]) -> None:
     for name, types in file_types.items():
         param = params.get(name)
         if param is None:
             raise TypeError(f'unknown parameter given: {name}')
         if param.type is not AppCommandOptionType.attachment:
             raise TypeError('file types are only supported for attachment options')
-        if not isinstance(types, list) or not all(isinstance(value, str) for value in types):
-            raise TypeError('file types must be a list of strings')
-        param.file_types = types.copy()
+        param.file_types = _validate_file_type_groups(types)
 
 
 def _populate_autocomplete(params: Dict[str, CommandParameter], autocomplete: Dict[str, Any]) -> None:
@@ -580,8 +580,8 @@ class Parameter:
         return choices.copy()
 
     @property
-    def file_types(self) -> List[str]:
-        """List[:class:`str`]: Allowed file groups and extensions.
+    def file_types(self) -> List[FileTypeGroup]:
+        """List[:class:`str`]: The allowed preset file groups.
 
         .. versionadded:: 2.8
         """
@@ -2346,11 +2346,10 @@ def choices(**parameters: List[Choice[ChoiceT]]) -> Callable[[T], T]:
     return decorator
 
 
-def file_types(**parameters: List[str]) -> Callable[[T], T]:
-    """Restricts attachment parameters to file groups or dot-prefixed extensions.
+def file_types(**parameters: List[FileTypeGroup]) -> Callable[[T], T]:
+    """Restricts attachment parameters to preset file groups.
 
-    Pass up to 10 values per parameter. The supported groups are ``image``,
-    ``video``, and ``audio``. Filtering matches the filename extension.
+    The supported groups are ``image``, ``video``, and ``audio``.
 
     .. versionadded:: 2.8
 
@@ -2360,9 +2359,9 @@ def file_types(**parameters: List[str]) -> Callable[[T], T]:
     .. code-block:: python3
 
         @app_commands.command()
-        @app_commands.file_types(document=['image', '.pdf'])
-        async def submit(interaction: discord.Interaction, document: discord.Attachment):
-            await interaction.response.send_message(document.filename)
+        @app_commands.file_types(attachment=['image', 'video'])
+        async def submit(interaction: discord.Interaction, attachment: discord.Attachment):
+            await interaction.response.send_message(attachment.filename)
     """
 
     def decorator(inner: T) -> T:

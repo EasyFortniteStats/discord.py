@@ -24,12 +24,15 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import Dict, List, Literal, Optional, TypedDict, Union
+from typing import TYPE_CHECKING, Dict, List, Literal, Optional, TypedDict, Union
 from typing_extensions import NotRequired, Required
 
 from .channel import ChannelType
 from .snowflake import Snowflake
 from .interactions import InteractionContextType
+
+if TYPE_CHECKING:
+    from ..components import FileTypeGroup
 
 ApplicationCommandType = Literal[1, 2, 3]
 ApplicationCommandOptionType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -100,7 +103,7 @@ class _NonChannelSnowflakeApplicationCommandOptionChoice(_BaseValueApplicationCo
 
 class _AttachmentApplicationCommandOption(_BaseApplicationCommandOption):
     type: Literal[11]
-    file_types: NotRequired[List[str]]
+    file_types: NotRequired[List[FileTypeGroup]]
 
 
 _SnowflakeApplicationCommandOptionChoice = Union[

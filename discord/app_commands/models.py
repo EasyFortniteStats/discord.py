@@ -27,6 +27,7 @@ from datetime import datetime
 
 from .errors import MissingApplicationID
 from ..flags import AppCommandContext, AppInstallationType, ChannelFlags
+from ..components import _validate_file_type_groups
 from .translator import TranslationContextLocation, TranslationContext, locale_str, Translator
 from ..permissions import Permissions
 from ..enums import (
@@ -66,6 +67,7 @@ def is_app_command_argument_type(value: int) -> bool:
 
 
 if TYPE_CHECKING:
+    from ..components import FileTypeGroup
     from ..types.command import (
         ApplicationCommand as ApplicationCommandPayload,
         ApplicationCommandOption,
@@ -1009,7 +1011,7 @@ class Argument:
     channel_types: List[:class:`~discord.ChannelType`]
         The channel types that are allowed for this parameter.
     file_types: List[:class:`str`]
-        The file groups and extensions allowed for an attachment parameter.
+        The preset file groups allowed for an attachment parameter.
 
         .. versionadded:: 2.8
     min_value: Optional[Union[:class:`int`, :class:`float`]]
@@ -1064,7 +1066,7 @@ class Argument:
         self.max_length: Optional[int] = data.get('max_length')
         self.autocomplete: bool = data.get('autocomplete', False)
         self.channel_types: List[ChannelType] = [try_enum(ChannelType, d) for d in data.get('channel_types', [])]
-        self.file_types: List[str] = data.get('file_types', []).copy() if data['type'] == 11 else []
+        self.file_types: List[FileTypeGroup] = data.get('file_types', []).copy() if data['type'] == 11 else []
         self.choices: List[Choice[Union[int, float, str]]] = [Choice.from_dict(d) for d in data.get('choices', [])]
         self.name_localizations: Dict[Locale, str] = _to_locale_dict(data.get('name_localizations') or {})
         self.description_localizations: Dict[Locale, str] = _to_locale_dict(data.get('description_localizations') or {})
@@ -1087,7 +1089,7 @@ class Argument:
             'description_localizations': {str(k): v for k, v in self.description_localizations.items()},
         }  # type: ignore # Type checker does not understand this literal.
         if payload['type'] == 11 and self.file_types:
-            payload['file_types'] = self.file_types.copy()
+            payload['file_types'] = _validate_file_type_groups(self.file_types)
         return payload
 
 

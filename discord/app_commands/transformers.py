@@ -74,6 +74,7 @@ NoneType = type(None)
 
 if TYPE_CHECKING:
     from ..interactions import Interaction
+    from ..components import FileTypeGroup
     from .commands import Parameter
 
 
@@ -88,7 +89,7 @@ class CommandParameter:
     choices: List[Choice[Union[str, int, float]]] = MISSING
     type: AppCommandOptionType = MISSING
     channel_types: List[ChannelType] = MISSING
-    file_types: List[str] = MISSING
+    file_types: List[FileTypeGroup] = MISSING
     min_value: Optional[Union[int, float]] = None
     max_value: Optional[Union[int, float]] = None
     autocomplete: Optional[Callable[..., Coroutine[Any, Any, Any]]] = None
